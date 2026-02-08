@@ -1,7 +1,8 @@
 import React, { useState, useMemo } from 'react';
-import { CryptoAsset, SortField, SortDirection, FilterOptions } from '@/types/crypto';
+import { CryptoAsset, SortField, SortDirection, FilterOptions, Timeframe } from '@/types/crypto';
 import { CryptoTableHeader } from './CryptoTableHeader';
 import { CryptoTableRow } from './CryptoTableRow';
+import { TimeframeSelector } from './TimeframeSelector';
 
 interface CryptoTableProps {
   assets: CryptoAsset[];
@@ -11,6 +12,7 @@ interface CryptoTableProps {
 export const CryptoTable: React.FC<CryptoTableProps> = ({ assets, filters }) => {
   const [sortField, setSortField] = useState<SortField>('rank');
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
+  const [timeframe, setTimeframe] = useState<Timeframe>('24h');
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -80,6 +82,16 @@ export const CryptoTable: React.FC<CryptoTableProps> = ({ assets, filters }) => 
 
   return (
     <div className="glass-card overflow-hidden">
+      <div className="flex items-center justify-between p-4 border-b border-border/30">
+        <h2 className="text-sm font-medium text-muted-foreground">
+          Таймфрейм графика
+        </h2>
+        <TimeframeSelector 
+          selectedTimeframe={timeframe} 
+          onTimeframeChange={setTimeframe} 
+        />
+      </div>
+      
       <div className="overflow-x-auto scrollbar-thin">
         <table className="w-full min-w-[900px]">
           <CryptoTableHeader
@@ -89,7 +101,12 @@ export const CryptoTable: React.FC<CryptoTableProps> = ({ assets, filters }) => 
           />
           <tbody>
             {filteredAndSortedAssets.map((asset, index) => (
-              <CryptoTableRow key={asset.id} asset={asset} index={index} />
+              <CryptoTableRow 
+                key={asset.id} 
+                asset={asset} 
+                index={index} 
+                timeframe={timeframe}
+              />
             ))}
           </tbody>
         </table>

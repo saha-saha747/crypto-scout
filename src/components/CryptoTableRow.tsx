@@ -1,11 +1,12 @@
 import React from 'react';
-import { CryptoAsset } from '@/types/crypto';
+import { CryptoAsset, Timeframe } from '@/types/crypto';
 import { Sparkline } from './Sparkline';
 import { formatPrice, formatCurrency, formatPercentage } from '@/lib/formatters';
 
 interface CryptoTableRowProps {
   asset: CryptoAsset;
   index: number;
+  timeframe: Timeframe;
 }
 
 const PriceChange: React.FC<{ value: number }> = ({ value }) => {
@@ -17,8 +18,9 @@ const PriceChange: React.FC<{ value: number }> = ({ value }) => {
   );
 };
 
-export const CryptoTableRow: React.FC<CryptoTableRowProps> = ({ asset, index }) => {
-  const isPositive = asset.priceChange7d >= 0;
+export const CryptoTableRow: React.FC<CryptoTableRowProps> = ({ asset, index, timeframe }) => {
+  const sparklineData = asset.sparklineData[timeframe];
+  const isPositive = sparklineData[sparklineData.length - 1] >= sparklineData[0];
 
   return (
     <tr 
@@ -60,7 +62,7 @@ export const CryptoTableRow: React.FC<CryptoTableRowProps> = ({ asset, index }) 
       <td className="px-4 py-4 text-right">
         <div className="flex justify-end">
           <Sparkline 
-            data={asset.sparklineData} 
+            data={sparklineData} 
             width={100} 
             height={32} 
             isPositive={isPositive}
