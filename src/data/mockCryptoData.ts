@@ -1,7 +1,6 @@
-import { CryptoAsset, MarketStats } from '@/types/crypto';
+import { CryptoAsset, MarketStats, Timeframe } from '@/types/crypto';
 
-const generateSparkline = (trend: 'up' | 'down' | 'neutral'): number[] => {
-  const points = 24;
+const generateSparkline = (trend: 'up' | 'down' | 'neutral', points: number = 24): number[] => {
   const data: number[] = [];
   let value = 100;
   
@@ -13,6 +12,15 @@ const generateSparkline = (trend: 'up' | 'down' | 'neutral'): number[] => {
   
   return data;
 };
+
+const generateAllTimeframes = (trend: 'up' | 'down' | 'neutral'): Record<Timeframe, number[]> => ({
+  '1m': generateSparkline(trend, 60),
+  '15m': generateSparkline(trend, 48),
+  '30m': generateSparkline(trend, 48),
+  '1h': generateSparkline(trend, 24),
+  '4h': generateSparkline(trend, 24),
+  '24h': generateSparkline(trend, 24),
+});
 
 export const mockCryptoAssets: CryptoAsset[] = [
   {
@@ -27,7 +35,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 1334567890123,
     volume24h: 28456789012,
     circulatingSupply: 19671234,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: '₿',
   },
   {
@@ -42,7 +50,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 415678901234,
     volume24h: 15234567890,
     circulatingSupply: 120234567,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: 'Ξ',
   },
   {
@@ -57,7 +65,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 112345678901,
     volume24h: 52345678901,
     circulatingSupply: 112345678901,
-    sparklineData: generateSparkline('neutral'),
+    sparklineData: generateAllTimeframes('neutral'),
     icon: '₮',
   },
   {
@@ -72,7 +80,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 94567890123,
     volume24h: 1234567890,
     circulatingSupply: 154321098,
-    sparklineData: generateSparkline('down'),
+    sparklineData: generateAllTimeframes('down'),
     icon: '🔶',
   },
   {
@@ -87,7 +95,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 78901234567,
     volume24h: 3456789012,
     circulatingSupply: 441234567,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: '◎',
   },
   {
@@ -102,7 +110,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 28901234567,
     volume24h: 1234567890,
     circulatingSupply: 55234567890,
-    sparklineData: generateSparkline('down'),
+    sparklineData: generateAllTimeframes('down'),
     icon: '✕',
   },
   {
@@ -117,7 +125,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 16234567890,
     volume24h: 567890123,
     circulatingSupply: 35567890123,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: '₳',
   },
   {
@@ -132,7 +140,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 14567890123,
     volume24h: 456789012,
     circulatingSupply: 375890123,
-    sparklineData: generateSparkline('neutral'),
+    sparklineData: generateAllTimeframes('neutral'),
     icon: '🔺',
   },
   {
@@ -147,7 +155,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 17890123456,
     volume24h: 2345678901,
     circulatingSupply: 144890123456,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: 'Ð',
   },
   {
@@ -162,7 +170,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 10234567890,
     volume24h: 345678901,
     circulatingSupply: 1298765432,
-    sparklineData: generateSparkline('neutral'),
+    sparklineData: generateAllTimeframes('neutral'),
     icon: '●',
   },
   {
@@ -177,7 +185,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 7234567890,
     volume24h: 234567890,
     circulatingSupply: 10012345678,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: '⬡',
   },
   {
@@ -192,7 +200,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 8567890123,
     volume24h: 456789012,
     circulatingSupply: 588234567,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: '⬡',
   },
   {
@@ -207,7 +215,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 5901234567,
     volume24h: 189012345,
     circulatingSupply: 598123456,
-    sparklineData: generateSparkline('down'),
+    sparklineData: generateAllTimeframes('down'),
     icon: '🦄',
   },
   {
@@ -222,7 +230,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 6234567890,
     volume24h: 345678901,
     circulatingSupply: 73945678,
-    sparklineData: generateSparkline('neutral'),
+    sparklineData: generateAllTimeframes('neutral'),
     icon: 'Ł',
   },
   {
@@ -237,7 +245,7 @@ export const mockCryptoAssets: CryptoAsset[] = [
     marketCap: 5789012345,
     volume24h: 234567890,
     circulatingSupply: 1021345678,
-    sparklineData: generateSparkline('up'),
+    sparklineData: generateAllTimeframes('up'),
     icon: 'Ⓝ',
   },
 ];

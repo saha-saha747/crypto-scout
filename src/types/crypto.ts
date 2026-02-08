@@ -10,7 +10,7 @@ export interface CryptoAsset {
   marketCap: number;
   volume24h: number;
   circulatingSupply: number;
-  sparklineData: number[];
+  sparklineData: Record<Timeframe, number[]>;
   icon: string;
 }
 
@@ -22,6 +22,8 @@ export interface MarketStats {
   totalCryptos: number;
   marketCapChange24h: number;
 }
+
+export type Timeframe = '1m' | '15m' | '30m' | '1h' | '4h' | '24h';
 
 export type SortField = 'rank' | 'name' | 'price' | 'priceChange1h' | 'priceChange24h' | 'priceChange7d' | 'marketCap' | 'volume24h';
 export type SortDirection = 'asc' | 'desc';
