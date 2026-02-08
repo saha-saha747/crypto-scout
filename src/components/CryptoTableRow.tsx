@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CryptoAsset, Timeframe } from '@/types/crypto';
 import { Sparkline } from './Sparkline';
 import { formatPrice, formatCurrency, formatPercentage } from '@/lib/formatters';
@@ -19,13 +20,19 @@ const PriceChange: React.FC<{ value: number }> = ({ value }) => {
 };
 
 export const CryptoTableRow: React.FC<CryptoTableRowProps> = ({ asset, index, timeframe }) => {
+  const navigate = useNavigate();
   const sparklineData = asset.sparklineData[timeframe];
   const isPositive = sparklineData[sparklineData.length - 1] >= sparklineData[0];
 
+  const handleClick = () => {
+    navigate(`/crypto/${asset.id}`);
+  };
+
   return (
     <tr 
-      className="table-row-hover border-b border-border/30 animate-fade-in"
+      className="table-row-hover border-b border-border/30 animate-fade-in cursor-pointer"
       style={{ animationDelay: `${index * 30}ms` }}
+      onClick={handleClick}
     >
       <td className="px-4 py-4 text-sm text-muted-foreground font-mono">
         {asset.rank}
