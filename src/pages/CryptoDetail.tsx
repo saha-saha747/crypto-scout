@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, TrendingUp, TrendingDown, Activity, DollarSign, BarChart3, Coins } from 'lucide-react';
+import { ArrowLeft, TrendingUp, TrendingDown, Activity, DollarSign, BarChart3, Coins, CandlestickChart as CandleIcon, LineChart as LineIcon } from 'lucide-react';
 import { mockCryptoAssets } from '@/data/mockCryptoData';
 import { formatPrice, formatCurrency, formatPercentage } from '@/lib/formatters';
 import { Timeframe } from '@/types/crypto';
 import { TimeframeSelector } from '@/components/TimeframeSelector';
 import { InteractiveChart } from '@/components/InteractiveChart';
+import { CandlestickChart } from '@/components/CandlestickChart';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -13,6 +14,7 @@ const CryptoDetail: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [timeframe, setTimeframe] = useState<Timeframe>('24h');
+  const [chartType, setChartType] = useState<'line' | 'candle'>('candle');
 
   const asset = mockCryptoAssets.find(a => a.id === id);
 
@@ -112,16 +114,48 @@ const CryptoDetail: React.FC = () => {
       <main className="container mx-auto px-4 py-6">
         {/* Chart */}
         <Card className="mb-6 glass-card">
-          <CardHeader className="pb-2">
+          <CardHeader className="pb-2 flex-row items-center justify-between space-y-0">
             <CardTitle className="text-lg font-medium">График цены</CardTitle>
+            <div className="inline-flex items-center rounded-md border border-border/50 bg-muted/30 p-0.5">
+              <button
+                onClick={() => setChartType('line')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
+                  chartType === 'line'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <LineIcon className="h-3.5 w-3.5" />
+                Линия
+              </button>
+              <button
+                onClick={() => setChartType('candle')}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded transition-colors ${
+                  chartType === 'candle'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                <CandleIcon className="h-3.5 w-3.5" />
+                Свечи
+              </button>
+            </div>
           </CardHeader>
           <CardContent>
-            <InteractiveChart 
-              data={sparklineData} 
-              isPositive={isPositive}
-              symbol={asset.symbol}
-              basePrice={asset.price}
-            />
+            {chartType === 'line' ? (
+              <InteractiveChart
+                data={sparklineData}
+                isPositive={isPositive}
+                symbol={asset.symbol}
+                basePrice={asset.price}
+              />
+            ) : (
+              <CandlestickChart
+                data={sparklineData}
+                symbol={asset.symbol}
+                basePrice={asset.price}
+              />
+            )}
           </CardContent>
         </Card>
 
