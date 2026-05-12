@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ComposedChart,
   Bar,
@@ -42,21 +42,19 @@ const formatPrice = (value: number) =>
 
 // Custom shape: draws the wick (high-low line) and uses default Bar rect for body
 const CandleShape = (props: any) => {
-  const { x, y, width, height, payload, yAxis } = props;
+  const { x, width, payload, yAxis } = props;
   const candle: Candle = payload;
+  if (!candle) return null;
   const color = candle.isUp ? UP_COLOR : DOWN_COLOR;
 
-  // Compute wick pixel positions using yAxis scale
   const scale = yAxis?.scale;
-  let wickTop = y;
-  let wickBottom = y + height;
-  if (scale) {
-    wickTop = scale(candle.high);
-    wickBottom = scale(candle.low);
-  }
+  if (!scale) return null;
+  const wickTop = scale(candle.high);
+  const wickBottom = scale(candle.low);
+  const bodyTop = scale(Math.max(candle.open, candle.close));
+  const bodyBottom = scale(Math.min(candle.open, candle.close));
+  const bodyHeight = Math.max(bodyBottom - bodyTop, 1);
   const centerX = x + width / 2;
-
-  const bodyHeight = Math.max(height, 1);
 
   return (
     <g>
@@ -66,15 +64,16 @@ const CandleShape = (props: any) => {
         y1={wickTop}
         y2={wickBottom}
         stroke={color}
-        strokeWidth={1}
+        strokeWidth={1.5}
       />
       <rect
         x={x}
-        y={y}
+        y={bodyTop}
         width={width}
         height={bodyHeight}
         fill={color}
         stroke={color}
+        rx={1}
       />
     </g>
   );
@@ -85,12 +84,13 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
   symbol,
   basePrice,
 }) => {
-  const candles = useMemo<Candle[]>(() => {
+  // Build initial candles from the sparkline data
+  const initialCandles = useMemo<Candle[]>(() => {
     if (!data.length) return [];
     const minVal = Math.min(...data);
     const maxVal = Math.max(...data);
     const range = maxVal - minVal || 1;
-    const priceRange = basePrice * 0.05;
+    const priceRange = basePrice * 0.08;
     const toPrice = (v: number) =>
       basePrice - priceRange / 2 + ((v - minVal) / range) * priceRange;
 
@@ -98,8 +98,7 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
     for (let i = 0; i < data.length; i++) {
       const open = i === 0 ? toPrice(data[i]) : toPrice(data[i - 1]);
       const close = toPrice(data[i]);
-      // Synthesize realistic wick around open/close
-      const wickAmp = basePrice * 0.004 * (0.5 + Math.random());
+      const wickAmp = basePrice * 0.005 * (0.5 + Math.random());
       const high = Math.max(open, close) + wickAmp;
       const low = Math.min(open, close) - wickAmp;
       const isUp = close >= open;
@@ -117,6 +116,71 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
     }
     return result;
   }, [data, basePrice]);
+
+  // Live candles state — last candle ticks every 1s, new candle every 5s
+  const [candles, setCandles] = useState<Candle[]>(initialCandles);
+  const counterRef = useRef(initialCandles.length);
+
+  useEffect(() => {
+    setCandles(initialCandles);
+    counterRef.current = initialCandles.length;
+  }, [initialCandles]);
+
+  useEffect(() => {
+    if (!initialCandles.length) return;
+    const tickInterval = setInterval(() => {
+      setCandles((prev) => {
+        if (!prev.length) return prev;
+        const next = prev.slice();
+        const last = { ...next[next.length - 1] };
+        // Random walk on close
+        const drift = (Math.random() - 0.5) * basePrice * 0.003;
+        const newClose = last.close + drift;
+        last.close = newClose;
+        last.high = Math.max(last.high, newClose);
+        last.low = Math.min(last.low, newClose);
+        last.isUp = last.close >= last.open;
+        last.bodyBase = Math.min(last.open, last.close);
+        last.bodyHeight = Math.abs(last.close - last.open) || basePrice * 0.0005;
+        last.wickRange = [last.low, last.high];
+        next[next.length - 1] = last;
+        return next;
+      });
+    }, 1000);
+
+    const newCandleInterval = setInterval(() => {
+      setCandles((prev) => {
+        if (!prev.length) return prev;
+        const last = prev[prev.length - 1];
+        const open = last.close;
+        const drift = (Math.random() - 0.5) * basePrice * 0.004;
+        const close = open + drift;
+        const wickAmp = basePrice * 0.003 * (0.5 + Math.random());
+        const high = Math.max(open, close) + wickAmp;
+        const low = Math.min(open, close) - wickAmp;
+        const isUp = close >= open;
+        const newCandle: Candle = {
+          time: `${counterRef.current++}`,
+          open,
+          close,
+          high,
+          low,
+          bodyBase: Math.min(open, close),
+          bodyHeight: Math.abs(close - open) || basePrice * 0.0005,
+          wickRange: [low, high],
+          isUp,
+        };
+        // Sliding window
+        const next = [...prev.slice(1), newCandle];
+        return next;
+      });
+    }, 5000);
+
+    return () => {
+      clearInterval(tickInterval);
+      clearInterval(newCandleInterval);
+    };
+  }, [initialCandles, basePrice]);
 
   const yDomain = useMemo<[number, number]>(() => {
     if (!candles.length) return [0, 1];
@@ -194,16 +258,10 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
             width={70}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted) / 0.3)' }} />
-          {/* Invisible spacer to push the body up to bodyBase */}
+          {/* Range bar (low->high) gives recharts the right Y domain.
+              Custom shape draws the actual candle using the Y scale. */}
           <Bar
-            dataKey="bodyBase"
-            stackId="candle"
-            fill="transparent"
-            isAnimationActive={false}
-          />
-          <Bar
-            dataKey="bodyHeight"
-            stackId="candle"
+            dataKey="wickRange"
             shape={<CandleShape />}
             isAnimationActive={false}
           >
