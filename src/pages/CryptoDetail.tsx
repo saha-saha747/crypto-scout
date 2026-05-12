@@ -154,6 +154,7 @@ const CryptoDetail: React.FC = () => {
                 data={sparklineData}
                 symbol={asset.symbol}
                 basePrice={asset.price}
+                timeframe={timeframe}
               />
             )}
           </CardContent>
