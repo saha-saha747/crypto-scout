@@ -194,9 +194,15 @@ export const CandlestickChart: React.FC<CandlestickChartProps> = ({
             width={70}
           />
           <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted) / 0.3)' }} />
+          {/* Invisible spacer to push the body up to bodyBase */}
+          <Bar
+            dataKey="bodyBase"
+            stackId="candle"
+            fill="transparent"
+            isAnimationActive={false}
+          />
           <Bar
             dataKey="bodyHeight"
-            // @ts-ignore - recharts stack base via custom prop
             stackId="candle"
             shape={<CandleShape />}
             isAnimationActive={false}
